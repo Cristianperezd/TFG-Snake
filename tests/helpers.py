@@ -1,8 +1,8 @@
 import random
 from pathlib import Path
 
+from snake_ai.agents import make_agent
 from snake_ai.game.game import Game
-from snake_ai.search.astar import AStar, AStarNode
 
 GOLDEN_DIR = Path(__file__).resolve().parent / "golden"
 
@@ -13,11 +13,11 @@ def new_game(seed):
     return Game(fps=0)
 
 
-def play_astar(seed, frames):
-    """Play `frames` frames with the A* agent and return one line per frame:
+def play(name, seed, frames):
+    """Play `frames` frames with a search agent and return one line per frame:
     score, snake length, head position and food position."""
     game = new_game(seed)
-    agent = AStar(AStarNode(game.board, game.snake, game.food))
+    agent = make_agent(name, game)
     lines = []
     for _ in range(frames):
         game_over = game.step(agent)
@@ -29,6 +29,10 @@ def play_astar(seed, frames):
         if game_over:
             break
     return lines
+
+
+def play_astar(seed, frames):
+    return play("astar", seed, frames)
 
 
 def read_golden(name):
