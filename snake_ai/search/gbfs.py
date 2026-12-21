@@ -8,6 +8,8 @@ from snake_ai.search.search_agent import SearchAgent
 class GBFSNode(Node):
     """Node ordered by the heuristic h only."""
 
+    __slots__ = ()
+
     def __lt__(self, other):
         return self.h < other.h
 
@@ -18,28 +20,21 @@ class GBFS(SearchAgent):
     node_class = GBFSNode
 
     def search(self):
-        queue = []
-        heapq.heappush(queue, self.initial_node)
-        visited = []
+        # The heap compares the nodes themselves: how it orders nodes with the
+        # same h is part of the thesis results
+        queue = [self.initial_node]
+        visited = set()
         explored = 0
         while queue:
             node = heapq.heappop(queue)
-            self.expanded.append(node.snake.get_head())
-            visited.append(tuple(node.board.flatten()))
+            self.mark_expanded(node)
+            visited.add(node.occupied)
             if explored == constants.MAX_EXPANDED_NODES:
                 return "END"
             if self.is_goal(node):
                 return self.get_solution(node)
-            for child in self.expand(node):
-                if tuple(child.board.flatten()) not in visited:
+            for child in node.children():
+                if child.occupied not in visited:
                     heapq.heappush(queue, child)
             explored += 1
         return None
-
-    def expand(self, node):
-        children = []
-        for direction in constants.DIRECTIONS:
-            if self.is_valid_direction(node, direction):
-                new_board, new_snake, new_food = self.simulate_move(node, direction)
-                children.append(GBFSNode(new_board, new_snake, new_food, node))
-        return children
