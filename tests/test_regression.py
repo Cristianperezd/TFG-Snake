@@ -1,7 +1,8 @@
 """Regression tests against the original thesis code.
 
 The files in tests/golden/ were recorded by running the code at tag v1.1.0
-(the thesis implementation) with fixed random seeds. These tests check that
+(the thesis implementation) with fixed random seeds; the whole GBFS games, at
+v1.7.2, before the search was optimized. These tests check that
 the current code still produces exactly the same games, paths and
 observations, so refactors cannot silently change the agents' behaviour.
 """
@@ -16,7 +17,7 @@ from snake_ai.rl.snake_env import SnakeEnv
 from snake_ai.search.astar import AStar, AStarNode
 from snake_ai.search.gbfs import GBFS, GBFSNode
 
-from helpers import new_game, play_astar, read_golden
+from helpers import new_game, play, play_astar, read_golden
 
 
 @pytest.mark.parametrize("seed", [1, 7, 42])
@@ -26,6 +27,13 @@ def test_astar_game_matches_thesis_code(seed):
     for frame, (exp, act) in enumerate(zip(expected, actual)):
         assert act == exp, f"first difference at frame {frame}"
     assert len(actual) == len(expected)
+
+
+@pytest.mark.parametrize("seed", [2, 5])
+def test_gbfs_game_matches_thesis_code(seed):
+    """With a long snake, the paths depend on how GBFS orders nodes with the same h."""
+    expected = read_golden(f"gbfs_seed{seed}.txt")
+    assert play("gbfs", seed, frames=len(expected) + 1) == expected
 
 
 def test_gbfs_paths_match_thesis_code():
