@@ -5,6 +5,18 @@ Versions follow [Semantic Versioning](https://semver.org/):
 - **1.x** is the thesis project, cleaned up and made reproducible. Agent behaviour and results match the thesis.
 - **2.x** will contain improvements beyond the thesis.
 
+## [Unreleased]
+
+Much faster search agents. The games, agents' decisions and scores are the same as in 1.7.2.
+
+### Added
+- `benchmarks/search.py` times the searches of A\* and GBFS, and checks with a fingerprint of the paths and expanded nodes whether two versions take the same decisions.
+- Regression tests with two whole GBFS games, recorded at 1.7.2.
+
+### Changed
+- A\* searches are about 135 times faster and GBFS searches about 790 times (three games, 239 searches). Each search node keeps the snake as a tuple of cells and an integer with one bit per cell, instead of deep copies of the snake and food and a new board matrix; visited boards are in a set instead of a list, and A\* uses a heap instead of sorting its queue. The 50-game evaluation of A\* takes about 3 s instead of 86 s.
+- `SearchAgent.simulate_move` and `is_valid_direction` are replaced by `Node.children()`, and nodes no longer have `board` and `snake`.
+
 ## [1.7.2] - 2026-11-28
 
 ### Fixed
