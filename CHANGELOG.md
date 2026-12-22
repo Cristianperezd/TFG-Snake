@@ -5,7 +5,7 @@ Versions follow [Semantic Versioning](https://semver.org/):
 - **1.x** is the thesis project, cleaned up and made reproducible. Agent behaviour and results match the thesis.
 - **2.x** will contain improvements beyond the thesis.
 
-## [Unreleased]
+## [1.8.0] - 2026-12-22
 
 Much faster search agents. The games, agents' decisions and scores are the same as in 1.7.2.
 
@@ -163,6 +163,7 @@ The regression tests confirm that A\* games, GBFS searches and RL environment ep
 
 Original submission of the Bachelor's Thesis (Universitat Autònoma de Barcelona).
 
+[1.8.0]: https://github.com/Cristianperezd/TFG-Snake/compare/v1.7.2...v1.8.0
 [1.7.2]: https://github.com/Cristianperezd/TFG-Snake/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/Cristianperezd/TFG-Snake/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/Cristianperezd/TFG-Snake/compare/v1.6.0...v1.7.0
