@@ -210,7 +210,7 @@ pytest
 ruff check && ruff format --check
 ```
 
-- **Regression tests** replay A\* games, GBFS searches and RL environment episodes with fixed random seeds, and compare them frame by frame with traces recorded from the original thesis code (`tests/golden/`, generated at `v1.1.0`, and the whole GBFS games at `v1.7.2`). Any change to the agents' behaviour makes them fail.
+- **Regression tests** replay A\* games, GBFS searches and RL environment episodes with fixed random seeds, and compare them frame by frame with traces recorded from the original thesis code (`tests/golden/`, generated at `v1.1.0`, and the whole GBFS games and the single searches, with their expanded nodes, at `v1.7.2`). Any change to the agents' behaviour makes them fail.
 - **Unit tests** cover movement, collisions, food respawning, path validity, the environment's observations and rewards, its Gymnasium API (`check_env`, seeding, truncation, render modes, `gymnasium.make`), how games end, the command-line options and the `snake-ai` entry point, and the drawing: frames, the search overlay, pause and game-over messages, and GIF recording, including that none of them changes a game. The browser version's menu and game loop are tested without a browser, with simulated key presses. One test plays the pretrained agent; it is skipped when Stable Baselines 3 is not installed, as on CI.
 
 They run automatically on every push and pull request with GitHub Actions, on Python 3.10 to 3.13, together with [Ruff](https://github.com/astral-sh/ruff) for linting and formatting (configured in `pyproject.toml`).
@@ -226,8 +226,8 @@ Both agents search from the same 239 positions, with the snake growing up to the
 
 | Agent | Total before | Total after | Speed-up | Slowest search before | after |
 |---|---:|---:|---:|---:|---:|
-| A\* | 6.04 s | 0.04 s | 135× | 668 ms | 2.1 ms |
-| GBFS | 155.38 s | 0.20 s | 793× | 17,012 ms | 10.3 ms |
+| A\* | 6,040 ms | 44.9 ms | 135× | 668 ms | 2.1 ms |
+| GBFS | 155,380 ms | 196 ms | 793× | 17,012 ms | 10.3 ms |
 
 Measured on one computer with Python 3.13; the times depend on the machine.
 
