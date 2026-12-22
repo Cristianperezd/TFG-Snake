@@ -112,6 +112,8 @@ def main():
     parser.add_argument("--save", type=Path, metavar="JSON", help="save the results")
     parser.add_argument("--compare", type=Path, metavar="JSON", help="compare with a saved run")
     args = parser.parse_args()
+    if args.games < 1 or args.repeats < 1:
+        parser.error("--games and --repeats must be at least 1")
 
     before = json.loads(args.compare.read_text()) if args.compare else None
     if before and before["games"] != args.games:
