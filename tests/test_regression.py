@@ -1,18 +1,23 @@
 """Regression tests against the original thesis code.
 
 The files in tests/golden/ were recorded by running the code at tag v1.1.0
-(the thesis implementation) with fixed random seeds; the whole GBFS games, at
-v1.7.2, before the search was optimized. These tests check that
+(the thesis implementation) with fixed random seeds; the whole GBFS games
+and searches.jsonl, at v1.7.2, before the search was optimized. These tests check that
 the current code still produces exactly the same games, paths and
 observations, so refactors cannot silently change the agents' behaviour.
 """
 
 import contextlib
+import hashlib
 import io
+import json
 import random
 
 import pytest
+from pygame.math import Vector2
 
+from snake_ai.agents import AGENTS
+from snake_ai.game.constants import BLOCK
 from snake_ai.rl.snake_env import SnakeEnv
 from snake_ai.search.astar import AStar, AStarNode
 from snake_ai.search.gbfs import GBFS, GBFSNode
@@ -34,6 +39,28 @@ def test_gbfs_game_matches_thesis_code(seed):
     """With a long snake, the paths depend on how GBFS orders nodes with the same h."""
     expected = read_golden(f"gbfs_seed{seed}.txt")
     assert play("gbfs", seed, frames=len(expected) + 1) == expected
+
+
+@pytest.mark.parametrize("name", ["astar", "gbfs"])
+def test_searches_match_thesis_code(name):
+    """Same result (a path, None or GBFS's "END") and same nodes expanded, in the
+    same order, from random positions with snakes of 30 to 70 blocks."""
+    for line in read_golden("searches.jsonl"):
+        case = json.loads(line)
+        game = new_game(0)
+        game.snake.body = [Vector2(x * BLOCK, y * BLOCK) for x, y in case["body"]]
+        game.snake.head = game.snake.body[0]
+        game.food.pos = Vector2(case["food"][0] * BLOCK, case["food"][1] * BLOCK)
+        game.update_board()
+
+        agent = AGENTS[name](AGENTS[name].node_class(game.board, game.snake, game.food))
+        path = agent.search()
+        cells = " ".join(f"{int(cell.x)},{int(cell.y)}" for cell in agent.expanded)
+        assert {
+            "path": path,
+            "expanded": len(agent.expanded),
+            "sha256": hashlib.sha256(cells.encode()).hexdigest()[:16],
+        } == case[name]
 
 
 def test_gbfs_paths_match_thesis_code():
