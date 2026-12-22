@@ -11,11 +11,11 @@ Much faster search agents. The games, agents' decisions and scores are the same 
 
 ### Added
 - `benchmarks/search.py` times the searches of A\* and GBFS, and checks with a fingerprint of the paths and expanded nodes whether two versions take the same decisions.
-- Regression tests with two whole GBFS games, recorded at 1.7.2.
+- Regression tests with two whole GBFS games and 12 single searches of each agent (result and expanded nodes), recorded at 1.7.2.
 
 ### Changed
 - A\* searches are about 135 times faster and GBFS searches about 790 times (three games, 239 searches). Each search node keeps the snake as a tuple of cells and an integer with one bit per cell, instead of deep copies of the snake and food and a new board matrix; visited boards are in a set instead of a list, and A\* uses a heap instead of sorting its queue. The 50-game evaluation of A\* takes about 3 s instead of 86 s.
-- `SearchAgent.simulate_move` and `is_valid_direction` are replaced by `Node.children()`, and nodes no longer have `board` and `snake`.
+- `SearchAgent.simulate_move` and `is_valid_direction` are replaced by `Node.children()`, which also replaces `GBFS.expand` and the `parent` argument of `Node`. Nodes no longer have `board` and `snake`, and their `food` is a cell number.
 
 ## [1.7.2] - 2026-11-28
 
