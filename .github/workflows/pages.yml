@@ -1,8 +1,7 @@
 name: Web build
 
-# Builds the browser version with pygbag and publishes it on GitHub Pages
-# (https://cristianperezd.github.io/TFG-Snake/). Pull requests only build it,
-# to show that it still builds.
+# Tests and builds the web version (web/) and publishes it on GitHub Pages
+# (https://cristianperezd.github.io/TFG-Snake/). Pull requests only test and build it.
 
 on:
   push:
@@ -20,28 +19,24 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-      - run: pip install pygbag==0.9.3
-      # Packs web/main.py and snake_ai (without snake_ai.rl) into build/snake-ai/build/web
-      - run: python web/build.py
-      - name: Check the build
-        run: |
-          cd build/snake-ai/build/web
-          ls -l
-          test -f index.html
-          grep -q 'id="loader"' index.html  # The custom loading screen (web/template.tmpl)
-          tar tzf snake-ai.tar.gz | tee files.txt
-          grep -q "snake_ai/browser.py" files.txt
-          ! grep -q "snake_ai/rl" files.txt
-          rm files.txt
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      # Includes whole games recorded from the Python agents (tests/golden)
+      - run: npm test
+      - run: npm run build
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/snake-ai/build/web
+          path: web/dist
 
   deploy:
     if: github.event_name != 'pull_request'

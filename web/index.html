@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Snake AI</title>
+    <meta
+      name="description"
+      content="Play Snake, or watch search agents and a neural network play it. One of them can fill the board."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Snake AI</h1>
+      <nav aria-label="View">
+        <button type="button" data-view="single">One board</button>
+        <button type="button" data-view="compare">Compare agents</button>
+      </nav>
+      <a href="https://github.com/Cristianperezd/TFG-Snake">Source code</a>
+    </header>
+
+    <main>
+      <section class="players" aria-label="Who plays">
+        <div id="players"></div>
+        <p class="note">Average apples per game. The most possible is 622.</p>
+      </section>
+
+      <section id="boards" class="boards" aria-label="Game"></section>
+
+      <section class="controls" aria-label="Controls">
+        <button type="button" id="pause" class="primary">Pause</button>
+        <button type="button" id="restart">Restart</button>
+        <label class="speed">
+          <input id="speed" type="range" aria-label="Speed" min="0" step="1" />
+          <output id="speed-value" for="speed"></output>
+        </label>
+        <label class="switch">
+          <input id="plan" type="checkbox" role="switch" />
+          <span>Show plan</span>
+        </label>
+      </section>
+    </main>
+  </body>
+</html>

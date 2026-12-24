@@ -1,0 +1,284 @@
+:root {
+  color-scheme: light dark;
+  --page: #edf0f3;
+  --surface: #ffffff;
+  --line: #d5dbe2;
+  --text: #171b22;
+  --muted: #59636f;
+  --dot: #d9dfe6;
+  --apple: #ec4438;
+  --leaf: #4a9c4f;
+  --eye: #ffffff;
+  --pupil: #171b22;
+  --human: #d9730d;
+  --safe-astar: #12875a;
+  --astar: #2468d8;
+  --gbfs: #8a4bd6;
+  --ppo: #c7357f;
+  font-family: "Instrument Sans Variable", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101318;
+    --surface: #181c23;
+    --line: #2b313b;
+    --text: #edf0f4;
+    --muted: #98a2b0;
+    --dot: #2a303a;
+    --apple: #ff5a4d;
+    --leaf: #6fc174;
+    --pupil: #101318;
+    --human: #ffa04a;
+    --safe-astar: #3ecf8e;
+    --astar: #6aa2ff;
+    --gbfs: #b98cff;
+    --ppo: #ff7cb8;
+  }
+}
+
+/* Each player has a colour; the renderer reads the snake's from the canvas */
+[data-player="human"] { --accent: var(--human); --snake-head: #f08a24; --snake-tail: #b8480f; }
+[data-player="safe-astar"] { --accent: var(--safe-astar); --snake-head: #33c284; --snake-tail: #0e6b5c; }
+[data-player="astar"] { --accent: var(--astar); --snake-head: #5b98ff; --snake-tail: #2a3fae; }
+[data-player="gbfs"] { --accent: var(--gbfs); --snake-head: #ab78f7; --snake-tail: #5a2ea6; }
+[data-player="ppo"] { --accent: var(--ppo); --snake-head: #f56aab; --snake-tail: #97265f; }
+
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, p, dl, dd { margin: 0; }
+
+body {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--page);
+  color: var(--text);
+}
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+}
+.top h1 { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.01em; }
+.top nav { display: flex; gap: 0.25rem; }
+.top nav button {
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-weight: 500;
+}
+.top nav button:hover { color: var(--text); }
+.top nav button[aria-pressed="true"] { background: var(--surface); color: var(--text); }
+.top a { margin-left: auto; color: var(--muted); text-underline-offset: 3px; }
+.top a:hover { color: var(--text); }
+
+main {
+  /* The board is as big as the window allows */
+  --board: min(100dvh - 14.5rem, 100vw - 26rem);
+  display: grid;
+  grid-template: "players boards" 1fr "players controls" auto / 21rem auto;
+  justify-content: center;
+  align-content: start;
+  gap: 1rem 2rem;
+  padding: 0.5rem 1.5rem 1.5rem;
+}
+
+/* Players */
+
+.players { grid-area: players; }
+.player {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  display: grid;
+  grid-template: "name average" auto "description average" auto / 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+  width: 100%;
+  margin-bottom: 0.375rem;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+}
+.player:hover { background: var(--surface); }
+.player[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.player .name { grid-area: name; font-weight: 650; }
+.player .name::before {
+  content: "";
+  display: inline-block;
+  width: 1.1rem;
+  height: 0.6rem;
+  margin-right: 0.5rem;
+  border-radius: 0.3rem;
+  background: var(--accent);
+}
+.player .description { grid-area: description; color: var(--muted); font-size: 0.875rem; }
+.player .average {
+  grid-area: average;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.note { padding: 0.5rem 0.9rem; color: var(--muted); font-size: 0.8125rem; }
+
+/* Boards */
+
+.boards { grid-area: boards; }
+.match { width: max(16rem, var(--board)); }
+.match-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  min-height: 3rem;
+}
+.match-head h2 { display: none; font-size: 1rem; font-weight: 650; color: var(--accent); }
+.score-box { color: var(--muted); }
+.score {
+  margin-right: 0.4rem;
+  color: var(--text);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stats { display: flex; gap: 1.25rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+.stats div { display: flex; gap: 0.4rem; }
+.stats dt { color: var(--muted); }
+.stats dd { font-weight: 600; }
+
+.progress { height: 4px; margin-bottom: 0.625rem; border-radius: 2px; background: var(--line); overflow: hidden; }
+.progress::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+
+.frame { position: relative; }
+.board {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: var(--surface);
+}
+.board.steerable { touch-action: none; }
+
+.message { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.message.start { align-items: end; padding-bottom: 8%; }
+.card {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1.25rem 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--page);
+  text-align: center;
+}
+.card strong { font-size: 1.375rem; }
+.card span { color: var(--muted); }
+.card button { margin-top: 0.75rem; pointer-events: auto; }
+
+.boards.compare { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+.compare .match { width: auto; min-width: 0; }
+.compare .match-head h2 { display: block; }
+.compare .match-head { gap: 0.75rem; }
+.compare .score-box span, .compare .stats div:not(:first-child) { display: none; }
+.compare .score { font-size: 1.75rem; }
+.compare .card { padding: 0.75rem 1rem; }
+.compare .card strong { font-size: 1rem; }
+.compare .card button { display: none; }
+.comparing main { grid-template: "boards" auto "controls" auto / minmax(0, 100rem); align-content: center; }
+.comparing .players { display: none; }
+.comparing .controls { max-width: none; }
+
+/* Controls */
+
+.controls { grid-area: controls; max-width: var(--board); display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.controls button, .card button {
+  min-width: 5.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 600;
+}
+.controls button:hover { border-color: var(--muted); }
+.controls .primary, .card .primary { border-color: transparent; background: var(--text); color: var(--page); }
+.controls .primary:hover, .card .primary:hover { opacity: 0.88; }
+.speed { display: flex; flex: 1 1 9rem; min-width: 0; align-items: center; gap: 0.5rem; font-size: 0.9375rem; }
+.speed input { flex: 1; min-width: 4rem; accent-color: var(--text); }
+.speed output { min-width: 5.75rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.switch { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; min-height: 2.75rem; cursor: pointer; }
+.switch input {
+  appearance: none;
+  width: 2.5rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 3px;
+  border-radius: 1rem;
+  background: var(--muted);
+  cursor: inherit;
+  transition: background 0.15s;
+}
+.switch input::before {
+  content: "";
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform 0.15s;
+}
+.switch input:checked { background: var(--text); }
+.switch input:checked::before { transform: translateX(1rem); }
+.switch:has(:disabled) { opacity: 0.45; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .switch input, .switch input::before { transition: none; }
+}
+
+/* Two boards per row when four do not fit */
+@media (max-width: 75rem) {
+  .boards.compare { grid-template-columns: repeat(2, minmax(0, 26rem)); justify-content: center; }
+}
+
+/* Phones and narrow windows: board first, players below */
+@media (max-width: 52rem) {
+  .top { flex-wrap: wrap; padding: 0.75rem 1rem; }
+  .top h1 { flex: 1; }
+  .top a { margin: 0; }
+  .top nav { order: 1; width: 100%; }
+  .top nav button { flex: 1; min-height: 2.75rem; }
+  main {
+    --board: 100%;
+    grid-template: "boards" auto "controls" auto "players" auto / minmax(0, 34rem);
+    padding: 0.25rem 1rem 2rem;
+  }
+  .match { width: 100%; }
+  .comparing main { align-content: start; }
+  .stats { gap: 0.875rem; font-size: 0.875rem; }
+  .controls button { flex: 1; }
+  .speed { flex-basis: 100%; }
+  .boards.compare { gap: 1rem 0.75rem; }
+  .compare .score { font-size: 1.375rem; }
+  .compare .match-head { min-height: 2.25rem; gap: 0.5rem; }
+  .compare .stats dt { display: none; }
+  .compare .stats dd::after { content: " moves"; color: var(--muted); font-weight: 400; }
+}
