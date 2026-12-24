@@ -49,6 +49,10 @@ class Snake:
         self.head = next_position(self.head, self.direction)
         self.body.insert(0, self.head)
 
+    def fills_board(self):
+        """True if the snake occupies every cell: nothing is left to eat."""
+        return len(self.body) >= constants.GRID_ROWS * constants.GRID_COLS
+
     def check_collision(self):
         """True if the head is outside the board or on the snake's own body."""
         return is_out_of_bounds(self.head) or self.head in self.body[1:]

@@ -117,7 +117,7 @@ This installs the `snake-ai` command. `python -m snake_ai` does the same, and `s
 | `--record PATH` | none | Save the run as an animated GIF (`record` extra). Works with `--headless`. |
 | `--record-every N`, `--record-scale F` | `1`, `1.0` | Keep one frame in N and resize the frames, for smaller GIFs. |
 
-After each game it prints the score and why the game ended (`collision`, `no path` when the agent cannot reach the food, or `step limit`), and at the end the mean, min and max scores. In the window, **Space** pauses and resumes, and **Esc** or closing the window stops the run. None of this changes the games: a run with a window, `--show-path` or `--record` gives the same scores as `--headless`.
+After each game it prints the score and why the game ended (`collision`, `no path` when the agent cannot reach the food, `board full` when the snake fills the board and wins, or `step limit`), and at the end the mean, min and max scores. In the window, **Space** pauses and resumes, and **Esc** or closing the window stops the run. None of this changes the games: a run with a window, `--show-path` or `--record` gives the same scores as `--headless`.
 
 ### In the browser
 

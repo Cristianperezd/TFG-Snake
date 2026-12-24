@@ -1,10 +1,12 @@
 import pytest
 from pygame.math import Vector2
 
-from snake_ai.game import constants
+from snake_ai.game import constants, controls
 from snake_ai.game.food import Food
 from snake_ai.game.game import Game
 from snake_ai.game.snake import Snake, is_out_of_bounds, next_position
+
+from helpers import almost_fill_board
 
 B = constants.BLOCK
 
@@ -95,3 +97,16 @@ def test_human_game_ends_when_the_snake_leaves_the_board(directions):
         if game.step():
             break
     assert game.end_reason == "collision"
+
+
+@pytest.mark.parametrize("render", [True, False])
+def test_filling_the_board_wins_the_game(render):
+    # Regression: the game looked forever for a free cell for the next apple
+    game = Game(fps=0, render=render)
+    almost_fill_board(game.snake, game.food)
+    assert game.step() is True
+    assert game.end_reason == "board full"
+    assert game.score == 1
+    assert len(game.snake.body) == constants.GRID_ROWS * constants.GRID_COLS
+    assert (game.board == 1).all()
+    assert controls.game_over_text(game.end_reason) == ("You win!", "The board is full")

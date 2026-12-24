@@ -6,6 +6,8 @@ import pytest
 from snake_ai.game import colors, constants
 from snake_ai.rl.snake_env import SnakeEnv
 
+from helpers import almost_fill_board
+
 
 def test_reset_returns_valid_observation():
     env = SnakeEnv()
@@ -211,3 +213,12 @@ def test_game_over_message_only_in_the_human_window():
     message = env.frame(overlay=("Game over", "The snake crashed"))
     assert plain.shape == message.shape
     assert message[:, :500].mean() < plain[:, :500].mean()  # the board is darkened
+
+
+def test_filling_the_board_ends_the_episode_without_a_penalty():
+    env = SnakeEnv()
+    env.reset(seed=0)
+    almost_fill_board(env.snake, env.food)
+    _, reward, terminated, truncated, _ = env.step(2)  # left
+    assert terminated and not truncated
+    assert reward == 10

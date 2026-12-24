@@ -15,6 +15,7 @@ PAUSED = ("Paused", "Press Space to resume")
 END_REASONS = {
     "collision": "The snake crashed",
     "no path": "No path to the food",
+    "board full": "The board is full",
     "step limit": "Step limit reached",
 }
 
@@ -44,4 +45,5 @@ def wait(clock, seconds=None, skip_keys=(pygame.K_SPACE, pygame.K_RETURN)):
 
 
 def game_over_text(reason):
-    return ("Game over", END_REASONS.get(reason, reason))
+    title = "You win!" if reason == "board full" else "Game over"
+    return (title, END_REASONS.get(reason, reason))

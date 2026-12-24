@@ -113,7 +113,10 @@ def play_episodes(args, env, model, recorder):
             break
         scores.append(env.score)
         print(f"Episode {episode + 1}: score {env.score}" + (" (step limit)" if truncated else ""))
-        reason = "step limit" if truncated else "collision"
+        if truncated:
+            reason = "step limit"
+        else:
+            reason = "board full" if env.snake.fills_board() else "collision"
         if recorder is not None:
             frame = env.frame(overlay=controls.game_over_text(reason))
             recorder.add_frame(frame, hold_ms=recording.GAME_OVER_MS)

@@ -20,9 +20,14 @@ class Food:
         self.pos = Vector2(x * constants.BLOCK, y * constants.BLOCK)
 
     def detect_collision(self, snake):
-        """If the snake's head is on the food, respawn it outside the snake and return True."""
+        """If the snake's head is on the food, respawn it outside the snake and return True.
+
+        When the snake fills the board there is no free cell left: the food stays
+        where it was eaten (see `Snake.fills_board`)."""
         if snake.head != self.pos:
             return False
+        if snake.fills_board():
+            return True
 
         self.generate()
         while self.pos in snake.body:
