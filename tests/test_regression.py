@@ -51,7 +51,6 @@ def test_searches_match_thesis_code(name):
         game.snake.body = [Vector2(x * BLOCK, y * BLOCK) for x, y in case["body"]]
         game.snake.head = game.snake.body[0]
         game.food.pos = Vector2(case["food"][0] * BLOCK, case["food"][1] * BLOCK)
-        game.update_board()
 
         agent = AGENTS[name](AGENTS[name].node_class(game.board, game.snake, game.food))
         path = agent.search()

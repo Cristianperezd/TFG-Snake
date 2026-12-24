@@ -7,6 +7,13 @@ Versions follow [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+### Added
+- `snake-ai play --agent safe-astar`: an improved A\*. It measures cost and heuristic in the same unit, knows when the body will have left each cell, and only eats if the snake can still reach its tail afterwards. The thesis agents do not change.
+
+### Changed
+- Agents can return a path that stops before the food: the game asks for another one when it ends.
+- `Game.board` is built when it is read, instead of on every frame, and `Game.update_board` is gone. This makes long games faster.
+
 ### Fixed
 - The game no longer hangs when the snake fills the board. It looked forever for a free cell for the next apple; now the game ends with the reason `board full` and a "You win!" message. In `SnakeEnv` the episode terminates, keeping the reward of the last apple. The thesis agents never get that far, so their games do not change.
 

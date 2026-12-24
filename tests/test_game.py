@@ -110,3 +110,18 @@ def test_filling_the_board_wins_the_game(render):
     assert len(game.snake.body) == constants.GRID_ROWS * constants.GRID_COLS
     assert (game.board == 1).all()
     assert controls.game_over_text(game.end_reason) == ("You win!", "The board is full")
+
+
+@pytest.mark.parametrize("direction", ["UP", "DOWN", "LEFT", "RIGHT"])
+def test_the_board_after_a_collision_is_the_last_valid_one(direction):
+    # Leaving through the top or the left edge gives negative indices, which NumPy accepts
+    game = Game(fps=0, render=False)
+    if direction == "DOWN":  # The snake starts facing up
+        game.snake.direction = "LEFT"
+        game.step()
+    game.snake.direction = direction
+    board = game.board
+    while not game.step():
+        board = game.board
+    assert game.end_reason == "collision"
+    assert (game.board == board).all()

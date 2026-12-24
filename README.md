@@ -27,6 +27,20 @@ Play it yourself or watch A\* and GBFS play, with their planned path on the boar
 
 ## Results
 
+### Beyond the thesis (2.x)
+
+The maximum score is 622: the board has 625 cells and the snake starts with 3 blocks. 50 games per agent, with `snake-ai play --agent AGENT --games 50 --headless --seed 1`:
+
+| Agent | Mean score | Min – Max | Boards filled |
+|---|---:|---:|---:|
+| **Safe A\*** (new) | **617.52** | 602 – 622 | 5 / 50 |
+| A\* (thesis) | 78.92 | 38 – 120 | 0 / 50 |
+| GBFS (thesis) | 45.12 | 26 – 69 | 0 / 50 |
+
+The thesis agents look for a path to the next apple without checking whether the snake can get out afterwards. Safe A\* checks it before eating ([how it works](#how-it-works)). What is left to solve is the end of the game: with only a few free cells, most games stop a handful of apples before the maximum.
+
+### The thesis
+
 Each agent played 50 games on a 25×25 board. The score is the number of apples eaten. The thesis reports a limit of 2,000 expanded nodes per search; in the code, only GBFS enforces it, while the final A\* searches until it finds a path or runs out of options.
 
 | Agent | Mean score | Min – Max |
@@ -54,6 +68,10 @@ The full write-up (in Catalan) is available from the UAB repository: [Snake: Imp
 - `GBFSNode` orders nodes by `h` only. `AStarNode` orders them by `g + h`.
 - `SearchAgent` holds the logic shared by both agents: path reconstruction and the state the game uses to follow the path.
 - `AStar` also keeps the lowest cost that has reached each cell, and discards children that reach a cell with an equal or higher cost. This prunes redundant paths.
+- `SafeAStar` (2.x) is an A\* that does not trap itself:
+  - **Cost.** In the thesis `h` is in pixels and `g` in moves, so `h` weighs 20 times too much. Here both are in moves, and each step costs one more for every free cell around the new one, which keeps the snake along the walls and its own body.
+  - **Time.** A cell taken by the body counts as free if the tail will have left it when the head arrives.
+  - **Safety.** It only eats if there is still a way through free cells from the head to the tail. Otherwise it waits, with the move that leaves the longest way to the tail. After three laps without eating it takes the risk, so games always end.
 
 **Reinforcement learning.** `SnakeEnv` wraps the game as a Gymnasium environment:
 
@@ -98,6 +116,7 @@ This installs the `snake-ai` command. `python -m snake_ai` does the same, and `s
 |---|---|
 | `snake-ai play` | The A\* agent plays one game. |
 | `snake-ai play --agent gbfs --games 5` | The GBFS agent plays five games in a row. |
+| `snake-ai play --agent safe-astar --fps 0` | The Safe A\* agent plays, with no frame limit. |
 | `snake-ai play --agent human` | You play with the arrow keys. |
 | `snake-ai play --games 50 --headless` | Runs the thesis evaluation: 50 games without a window, as fast as possible. The thesis runs were not seeded, so the exact scores vary from run to run. |
 | `snake-ai play --games 50 --headless --seed 1` | The same, with fixed food positions, so the run can be repeated exactly. |
@@ -106,7 +125,7 @@ This installs the `snake-ai` command. `python -m snake_ai` does the same, and `s
 
 | Option | Default | Description |
 |---|---|---|
-| `--agent {human,gbfs,astar}` | `astar` | Who plays. |
+| `--agent {human,gbfs,astar,safe-astar}` | `astar` | Who plays. |
 | `--games N` | `1` | Number of games. The thesis results use 50. |
 | `--fps N` | `30` | Frame rate of the window (`0` = no limit). |
 | `--seed N` | none | Random seed for the food positions. |
@@ -211,7 +230,7 @@ ruff check && ruff format --check
 ```
 
 - **Regression tests** replay A\* games, GBFS searches and RL environment episodes with fixed random seeds, and compare them frame by frame with traces recorded from the original thesis code (`tests/golden/`, generated at `v1.1.0`, and the whole GBFS games and the single searches, with their expanded nodes, at `v1.7.2`). Any change to the agents' behaviour makes them fail.
-- **Unit tests** cover movement, collisions, food respawning, path validity, the environment's observations and rewards, its Gymnasium API (`check_env`, seeding, truncation, render modes, `gymnasium.make`), how games end, the command-line options and the `snake-ai` entry point, and the drawing: frames, the search overlay, pause and game-over messages, and GIF recording, including that none of them changes a game. The browser version's menu and game loop are tested without a browser, with simulated key presses. One test plays the pretrained agent; it is skipped when Stable Baselines 3 is not installed, as on CI.
+- **Unit tests** cover the Safe A\* agent (it always keeps a way to its tail), movement, collisions, food respawning, path validity, the environment's observations and rewards, its Gymnasium API (`check_env`, seeding, truncation, render modes, `gymnasium.make`), how games end, the command-line options and the `snake-ai` entry point, and the drawing: frames, the search overlay, pause and game-over messages, and GIF recording, including that none of them changes a game. The browser version's menu and game loop are tested without a browser, with simulated key presses. One test plays the pretrained agent; it is skipped when Stable Baselines 3 is not installed, as on CI.
 
 They run automatically on every push and pull request with GitHub Actions, on Python 3.10 to 3.13, together with [Ruff](https://github.com/astral-sh/ruff) for linting and formatting (configured in `pyproject.toml`).
 
@@ -236,7 +255,7 @@ Measured on one computer with Python 3.13; the times depend on the machine.
 ```
 ├── snake_ai/
 │   ├── cli.py              # snake-ai command: play, train, evaluate
-│   ├── agents.py           # Who can play: human, GBFS, A*
+│   ├── agents.py           # Who can play: human, GBFS, A*, Safe A*
 │   ├── browser.py          # Browser version: menu and non-blocking game loop
 │   ├── recording.py        # GIF recording (--record)
 │   ├── __main__.py         # python -m snake_ai
@@ -251,7 +270,8 @@ Measured on one computer with Python 3.13; the times depend on the machine.
 │   │   ├── node.py         # Search node (heuristic + path cost)
 │   │   ├── search_agent.py # Logic shared by the search agents
 │   │   ├── gbfs.py         # GBFS and GBFSNode
-│   │   └── astar.py        # A* and AStarNode
+│   │   ├── astar.py        # A* and AStarNode
+│   │   └── safe_astar.py   # Safe A*: does not trap itself
 │   └── rl/
 │       ├── snake_env.py    # Gymnasium environment (SnakeAI-v0)
 │       ├── train.py        # PPO training
