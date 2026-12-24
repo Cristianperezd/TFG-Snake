@@ -20,6 +20,7 @@ Versions follow [Semantic Versioning](https://semver.org/):
 - `Game.board` is built when it is read, instead of on every frame, and `Game.update_board` is gone. This makes long games faster.
 
 ### Fixed
+- The apple keeps its colour in GIFs of long games (`--record`). It could come out grey.
 - The game no longer hangs when the snake fills the board. It looked forever for a free cell for the next apple; now the game ends with the reason `board full` and a "You win!" message. In `SnakeEnv` the episode terminates, keeping the reward of the last apple. The thesis agents never get that far, so their games do not change.
 
 ## [1.8.0] - 2026-12-22
