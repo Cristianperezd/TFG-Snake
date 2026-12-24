@@ -12,7 +12,13 @@ A Snake game built from scratch with **Pygame**, used as a testbed to compare cl
 
 ### [▶ Play in the browser](https://cristianperezd.github.io/TFG-Snake/)
 
-Play it yourself or watch A\* and GBFS play, with their planned path on the board, without installing anything. The first load downloads the Python runtime (a few MB). The PPO agent is not available there: it needs PyTorch, which does not run in the browser ([details](#in-the-browser)).
+Play it yourself, watch any agent with its plan drawn on the board, or compare the four side by side. It opens at once, with nothing to install, and works on phones.
+
+<p align="center">
+  <a href="https://cristianperezd.github.io/TFG-Snake/"><img src="docs/web.png" alt="The web version: the Cycle agent playing, with its cycle and its path to the apple drawn on the board" width="760"></a>
+</p>
+
+The A\* agent of the thesis, in the desktop version:
 
 <p align="center">
   <img src="docs/astar-demo.gif" alt="The A* agent playing Snake, with its planned path drawn on the board" width="420">
@@ -137,31 +143,28 @@ After each game it prints the score and why the game ended (`collision`, `no pat
 
 ### In the browser
 
-The [browser version](https://cristianperezd.github.io/TFG-Snake/) runs the same `snake_ai` code compiled to WebAssembly with [pygbag](https://github.com/pygame-web/pygbag): the same game, agents and drawing as `snake-ai play`. It is controlled with the keyboard:
+The [web version](https://cristianperezd.github.io/TFG-Snake/) (`web/`) is written in TypeScript and draws on a canvas. The game and the four agents are ports of the Python ones, so the page does not need to download a Python runtime. PPO runs there too: its network is small (two layers of 64 neurons), so its weights are exported to a 48 KB file.
 
 | Key | Action |
 |---|---|
-| **1** / **2** / **3** | In the menu: play yourself, or let A\* or GBFS play |
-| Arrow keys | Steer the snake (Human) |
-| **P** | Show or hide the search agent's planned path and explored cells |
-| **+** / **-** | Faster / slower (Human starts at 10 frames per second, the agents at 30) |
+| Arrow keys, **WASD** or swipe | Steer the snake |
 | **Space** | Pause and resume |
-| **R** | Start a new game |
-| **M** or **Esc** | Back to the menu |
-| **Enter** | Next game after a game over (the agents go on by themselves) |
+| **R** | Restart |
+| **P** | Show or hide the agent's plan |
 
-The side panel keeps the score, best score and average over the games played. There is no PPO agent: it needs PyTorch (through Stable Baselines 3), which has no WebAssembly build, so `snake_ai.rl` is not included.
+Each player has its own link, such as [`#astar`](https://cristianperezd.github.io/TFG-Snake/#astar), and [`#compare`](https://cristianperezd.github.io/TFG-Snake/#compare) opens the comparison.
 
-The page is built and published to GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main`. To build and try it locally:
+To work on it (Node.js 22 or later):
 
 ```bash
-pip install pygbag==0.9.3
-python web/build.py --serve       # then open http://localhost:8000
+cd web
+npm install
+npm run dev      # local server
+npm test         # also checks the agents against the Python ones
+npm run build    # web/dist
 ```
 
-To serve the built page (`build/snake-ai/build/web/`) with another server, such as `python -m http.server`, open it at `http://127.0.0.1:PORT` rather than `http://localhost:PORT`: on `localhost` pygbag loads numpy and pygame from `localhost:8000/cdn/`, which only its own server provides, and the page stays on "Loading".
-
-`web/main.py` is the page's program and `snake_ai/browser.py` its menu and game loop. The browser needs a loop that never blocks, so it uses `Game.advance`, the part of `Game.step` that plays one frame without reading events or waiting; the games are the same frame by frame (a test checks it against the regression traces).
+The tests replay the games in `tests/golden/`, recorded from the Python code, and check that the web agents make exactly the same moves, and that the PPO network gives the same probabilities as Stable Baselines 3. After changing the pretrained model, run `python web/scripts/export_ppo.py`. [`pages.yml`](.github/workflows/pages.yml) runs the tests and publishes the page on every push to `main`.
 
 ### PPO
 
@@ -227,7 +230,7 @@ ruff check && ruff format --check
 ```
 
 - **Regression tests** replay A\* games, GBFS searches and RL environment episodes with fixed random seeds, and compare them frame by frame with traces recorded from the original thesis code (`tests/golden/`, generated at `v1.1.0`, and the whole GBFS games and the single searches, with their expanded nodes, at `v1.7.2`). Any change to the agents' behaviour makes them fail.
-- **Unit tests** cover the Cycle agent (whole games on a full board, and the cases around the corner), movement, collisions, food respawning, path validity, the environment's observations and rewards, its Gymnasium API (`check_env`, seeding, truncation, render modes, `gymnasium.make`), how games end, the command-line options and the `snake-ai` entry point, and the drawing: frames, the search overlay, pause and game-over messages, and GIF recording, including that none of them changes a game. The browser version's menu and game loop are tested without a browser, with simulated key presses. One test plays the pretrained agent; it is skipped when Stable Baselines 3 is not installed, as on CI.
+- **Unit tests** cover the Cycle agent (whole games on a full board, and the cases around the corner), movement, collisions, food respawning, path validity, the environment's observations and rewards, its Gymnasium API (`check_env`, seeding, truncation, render modes, `gymnasium.make`), how games end, the command-line options and the `snake-ai` entry point, and the drawing: frames, the search overlay, pause and game-over messages, and GIF recording, including that none of them changes a game. One test plays the pretrained agent; it is skipped when Stable Baselines 3 is not installed, as on CI.
 
 They run automatically on every push and pull request with GitHub Actions, on Python 3.10 to 3.13, together with [Ruff](https://github.com/astral-sh/ruff) for linting and formatting (configured in `pyproject.toml`).
 
@@ -253,7 +256,6 @@ Measured on one computer with Python 3.13; the times depend on the machine.
 ├── snake_ai/
 │   ├── cli.py              # snake-ai command: play, train, evaluate
 │   ├── agents.py           # Who can play: human, GBFS, A*, Cycle
-│   ├── browser.py          # Browser version: menu and non-blocking game loop
 │   ├── recording.py        # GIF recording (--record)
 │   ├── __main__.py         # python -m snake_ai
 │   ├── game/
@@ -275,8 +277,9 @@ Measured on one computer with Python 3.13; the times depend on the machine.
 │       ├── evaluate.py     # PPO evaluation
 │       └── pretrained/     # The pretrained PPO agent (ppo_snake.zip)
 ├── web/
-│   ├── main.py             # Entry point of the browser version (pygbag)
-│   └── build.py            # Builds it with pygbag (--serve to try it locally)
+│   ├── src/                # Web version: game, agents, drawing and page (TypeScript)
+│   ├── test/               # Its tests, against the games in tests/golden/
+│   └── scripts/            # Exports the PPO network for the web
 ├── benchmarks/search.py    # Times the search agents
 ├── tests/                  # Regression and unit tests
 ├── docs/                   # Images for this README
@@ -285,7 +288,7 @@ Measured on one computer with Python 3.13; the times depend on the machine.
 
 ## Tech stack
 
-Python · Pygame · NumPy · Gymnasium · Stable Baselines 3 (PPO) · pygbag (WebAssembly, for the browser version)
+Python · Pygame · NumPy · Gymnasium · Stable Baselines 3 (PPO) · TypeScript and Vite (web version)
 
 ## License
 

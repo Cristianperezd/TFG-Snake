@@ -52,8 +52,8 @@ def test_astar_keeps_eating():
 
 
 def test_agents_can_be_used_without_the_rl_code():
-    """The browser version has no PyTorch or Gymnasium: the agent registry and
-    the game must not import `snake_ai.rl`."""
+    """Playing does not need PyTorch or Gymnasium: the agent registry and the
+    game must not import `snake_ai.rl`."""
     code = (
         "import sys; import snake_ai.agents, snake_ai.game.game; "
         "loaded = [m for m in sys.modules if m.startswith(('snake_ai.rl', 'gymnasium'))]; "

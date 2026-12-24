@@ -10,6 +10,11 @@ Versions follow [Semantic Versioning](https://semver.org/):
 ### Added
 - `snake-ai play --agent cycle`: an agent that fills the board. It follows a cycle through the board and, before each apple, rearranges the free part of the cycle to reach the apple sooner. In 50 games it always scores the maximum, 622 apples, with 36,316 moves per game on average. The thesis agents do not change.
 
+- A new web version, in `web/`, written in TypeScript. It opens at once instead of downloading a Python runtime, works on phones, follows the system's light or dark theme and has all the agents, PPO included. "Compare agents" shows the four at the same time. Its tests check that the agents play exactly as the Python ones.
+
+### Removed
+- The pygbag version of the page, `snake_ai.browser` and `web/build.py`, replaced by the new web version.
+
 ### Changed
 - `Game.board` is built when it is read, instead of on every frame, and `Game.update_board` is gone. This makes long games faster.
 

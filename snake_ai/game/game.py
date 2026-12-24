@@ -141,7 +141,7 @@ class Game:
         This reads the window's events (Space pauses here, waiting until it is
         pressed again) and waits for the frame time; `steer` and `advance` are
         the parts that do neither, for loops that handle events and timing
-        themselves (the browser version).
+        themselves.
         """
         self.agent = agent
         for event in pygame.event.get():

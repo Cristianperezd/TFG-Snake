@@ -1,5 +1,6 @@
 """Tests for the Cycle agent: it always fills the board."""
 
+import json
 import random
 
 import pytest
@@ -11,7 +12,7 @@ from snake_ai.search import cycle as cycle_module
 from snake_ai.search.cycle import CORNER, DIAGONAL, Cycle, first_cycle, shorten, start_cycle
 from snake_ai.search.node import Node
 
-from helpers import new_game
+from helpers import new_game, read_golden
 
 COLS = cycle_module.COLS
 CELLS = COLS * cycle_module.ROWS
@@ -140,3 +141,16 @@ def test_a_snake_outside_the_starting_cycles_has_no_path():
     middle = 12 * COLS + 12
     body = [middle, middle + 1, middle + 1 + COLS, middle + COLS]
     assert Cycle(make_node(body, 0)).search() is None
+
+
+def test_game_matches_the_recorded_one():
+    """The web version (web/) checks its own Cycle agent against the same game."""
+    expected = json.loads("".join(read_golden("cycle_seed1.json")))
+    game = new_game(1)
+    game.render = False
+    agent = make_agent("cycle", game)
+    moves = []
+    while not game.advance(agent):
+        moves.append(game.snake.direction[0])
+    moves.append(game.snake.direction[0])
+    assert "".join(moves) == expected["moves"]
