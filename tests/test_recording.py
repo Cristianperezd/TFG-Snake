@@ -7,6 +7,7 @@ import pygame
 import pytest
 
 from snake_ai import cli, recording
+from snake_ai.game import colors
 
 Image = pytest.importorskip("PIL.Image")
 
@@ -61,6 +62,18 @@ def test_recorder_accepts_surfaces_and_arrays(tmp_path):
         assert gif.convert("RGB").getpixel((0, 0)) == (255, 0, 0)
         gif.seek(1)
         assert gif.convert("RGB").getpixel((0, 0)) == (0, 0, 255)
+
+
+def test_the_apple_keeps_its_colour_in_a_colourful_recording(tmp_path):
+    # Regression: in long games the apple came out grey
+    path = tmp_path / "apple.gif"
+    recorder = recording.GifRecorder(path)
+    frame = np.random.default_rng(0).integers(0, 200, (400, 400, 3), dtype=np.uint8)
+    frame[:4, :4] = colors.FOOD
+    recorder.add_frame(frame)
+    recorder.save()
+    with Image.open(path) as gif:
+        assert gif.convert("RGB").getpixel((1, 1)) == colors.FOOD
 
 
 def test_nothing_is_written_without_frames(tmp_path):

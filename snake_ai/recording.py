@@ -10,8 +10,21 @@ import zlib
 import numpy as np
 import pygame
 
+from snake_ai.game import colors
+
 # Browsers play GIF frames shorter than 20 ms much slower, so never go below it
 MIN_FRAME_MS = 20
+
+# Colours that every GIF keeps, however few pixels they have
+KEY_COLORS = (
+    colors.FOOD,
+    colors.FOOD_HIGHLIGHT,
+    colors.FOOD_STEM,
+    colors.FOOD_LEAF,
+    colors.EYE,
+    colors.PUPIL,
+    colors.ACCENT,
+)
 
 # How long the game-over frame stays in the GIF
 GAME_OVER_MS = 1500
@@ -131,7 +144,11 @@ class GifRecorder:
         sheet = self.Image.new("RGB", (self.size[0], self.size[1] * len(samples)))
         for row, sample in enumerate(samples):
             sheet.paste(sample, (0, row * self.size[1]))
-        return sheet.quantize(colors=255, dither=self.Image.Dither.NONE)
+        # Small things like the apple have too few pixels to get a colour of their own
+        palette = sheet.quantize(colors=255 - len(KEY_COLORS), dither=self.Image.Dither.NONE)
+        used = palette.getpalette()[: 3 * (255 - len(KEY_COLORS))]
+        palette.putpalette([*used, *(value for color in KEY_COLORS for value in color)])
+        return palette
 
     def save(self):
         """Write the GIF. Return the number of frames (0: nothing was written)."""
