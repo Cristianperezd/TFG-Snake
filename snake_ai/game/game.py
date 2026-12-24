@@ -32,8 +32,9 @@ class Game:
     and `fps` (False hides the measured frame rate, e.g. in recordings).
 
     When the game ends, `end_reason` says why: 'collision', 'no path' (the
-    agent could not find a path to the food) or 'window closed' (the window
-    was closed or Esc pressed). When the game is drawn, Space pauses it.
+    agent could not find a path to the food), 'board full' (the snake fills the
+    board: the game is won) or 'window closed' (the window was closed or Esc
+    pressed). When the game is drawn, Space pauses it.
     """
 
     def __init__(self, fps=constants.FPS, render=True, hud=None, show_path=False):
@@ -200,4 +201,6 @@ class Game:
 
         if self.render:
             self.draw()
+        if self.snake.fills_board():
+            return self._end("board full")
         return False

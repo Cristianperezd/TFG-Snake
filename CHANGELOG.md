@@ -5,6 +5,11 @@ Versions follow [Semantic Versioning](https://semver.org/):
 - **1.x** is the thesis project, cleaned up and made reproducible. Agent behaviour and results match the thesis.
 - **2.x** will contain improvements beyond the thesis.
 
+## [Unreleased]
+
+### Fixed
+- The game no longer hangs when the snake fills the board. It looked forever for a free cell for the next apple; now the game ends with the reason `board full` and a "You win!" message. In `SnakeEnv` the episode terminates, keeping the reward of the last apple. The thesis agents never get that far, so their games do not change.
+
 ## [1.8.0] - 2026-12-22
 
 Much faster search agents. The games, agents' decisions and scores are the same as in 1.7.2.

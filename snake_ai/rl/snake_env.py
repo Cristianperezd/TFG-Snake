@@ -30,6 +30,7 @@ class SnakeEnv(gym.Env):
 
     Reward: +10 for every apple eaten, accumulated during the episode
     (the value returned is the running total), and -10 when the snake dies.
+    Filling the board also ends the episode, with the reward of its last apple.
 
     Arguments:
         render_mode: None (no drawing), "human" (draw every step in a window)
@@ -93,6 +94,7 @@ class SnakeEnv(gym.Env):
             self.reward = -10
         else:
             self.update_board()
+            self.done = self.snake.fills_board()
 
         self.steps += 1
         truncated = (
