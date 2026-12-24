@@ -22,8 +22,8 @@
 <text x="90.0" y="296" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#9198a1">orders by h</text>
 <rect x="160" y="254" width="100" height="54" rx="9" fill="#0d1117" stroke="#3d444d"/>
 <rect x="160" y="266" width="3" height="30" rx="1.5" fill="#58a6ff"/>
-<text x="210.0" y="278" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#e6edf3">A*</text>
-<text x="210.0" y="296" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#9198a1">orders by g + h</text>
+<text x="210.0" y="278" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#e6edf3">A*, Safe A*</text>
+<text x="210.0" y="296" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#9198a1">order by g + h</text>
 <rect x="360" y="142" width="220" height="54" rx="9" fill="#0d1117" stroke="#3d444d"/>
 <rect x="360" y="154" width="3" height="30" rx="1.5" fill="#3fb950"/>
 <text x="470.0" y="166" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#e6edf3">Game</text>
