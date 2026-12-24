@@ -5,6 +5,7 @@ Examples:
     snake-ai play --agent human                     # play with the arrow keys
                                                     # (Space pauses, Esc quits)
     snake-ai play --agent gbfs --games 5 --fps 60
+    snake-ai play --agent safe-astar --fps 0        # almost fills the board
     snake-ai play --show-path                       # draw A*'s path and explored cells
     snake-ai play --headless --record demo.gif      # save a game as a GIF (record extra)
     snake-ai play --games 50 --headless             # thesis evaluation, no window
@@ -108,7 +109,7 @@ def check_play_arguments(parser, args):
     if args.headless and args.agent == "human":
         parser.error("--headless cannot be used with --agent human")
     if args.show_path and args.agent == "human":
-        parser.error("--show-path needs a search agent (gbfs or astar)")
+        parser.error("--show-path needs a search agent (gbfs, astar or safe-astar)")
     recording.check_arguments(parser, args)
 
 
@@ -222,7 +223,7 @@ def run_play(args):
 COMMANDS = {
     # name: (help, add arguments, check arguments, run)
     "play": (
-        "play Snake yourself or let a search agent (GBFS or A*) play",
+        "play Snake yourself or let a search agent (GBFS, A* or Safe A*) play",
         add_play_arguments,
         check_play_arguments,
         run_play,
@@ -245,7 +246,8 @@ COMMANDS = {
 def build_parser():
     """Return the top-level parser and a dict with the parser of each command."""
     parser = argparse.ArgumentParser(
-        prog="snake-ai", description="Snake played by search agents (GBFS, A*) and a PPO agent."
+        prog="snake-ai",
+        description="Snake played by search agents (GBFS, A*, Safe A*) and a PPO agent.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", metavar="COMMAND", required=True)

@@ -3,7 +3,7 @@ from snake_ai.game.food import Food
 from snake_ai.game.snake import Snake
 
 # Cells are numbered row by row, which is much cheaper to handle than a Vector2
-# per block. _NEIGHBOURS[cell] lists the (direction, cell) moves that stay on the
+# per block. NEIGHBOURS[cell] lists the (direction, cell) moves that stay on the
 # board, in the order of constants.DIRECTIONS.
 _OFFSETS = {"UP": (-1, 0), "DOWN": (1, 0), "LEFT": (0, -1), "RIGHT": (0, 1)}
 
@@ -18,7 +18,7 @@ def _neighbours(cell):
     )
 
 
-_NEIGHBOURS = [_neighbours(cell) for cell in range(constants.GRID_ROWS * constants.GRID_COLS)]
+NEIGHBOURS = [_neighbours(cell) for cell in range(constants.GRID_ROWS * constants.GRID_COLS)]
 
 
 def _cell(position):
@@ -75,7 +75,7 @@ class Node:
         rest = body[:-1]
         without_tail = occupied ^ (1 << body[-1])
         children = []
-        for direction, cell in _NEIGHBOURS[body[0]]:
+        for direction, cell in NEIGHBOURS[body[0]]:
             bit = 1 << cell
             if not occupied & bit:
                 child = object.__new__(type(self))

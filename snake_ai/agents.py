@@ -6,9 +6,10 @@ code (and with it Gymnasium), e.g. in the browser version.
 
 from snake_ai.search.astar import AStar
 from snake_ai.search.gbfs import GBFS
+from snake_ai.search.safe_astar import SafeAStar
 
-AGENTS = {"human": None, "gbfs": GBFS, "astar": AStar}
-AGENT_NAMES = {"human": "Human", "gbfs": "GBFS", "astar": "A*"}
+AGENTS = {"human": None, "gbfs": GBFS, "astar": AStar, "safe-astar": SafeAStar}
+AGENT_NAMES = {"human": "Human", "gbfs": "GBFS", "astar": "A*", "safe-astar": "Safe A*"}
 
 
 def make_agent(name, game):

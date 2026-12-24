@@ -35,7 +35,7 @@ class AStar(SearchAgent):
         visited = set()
         while queue:
             node = heapq.heappop(queue)[2]
-            self.mark_expanded(node)
+            self.mark_expanded(node.body[0])
             visited.add(node.occupied)
             if self.is_goal(node):
                 return self.get_solution(node)

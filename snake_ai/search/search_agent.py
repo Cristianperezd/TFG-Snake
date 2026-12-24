@@ -8,7 +8,8 @@ class SearchAgent:
     """Common logic for the search agents.
 
     The game asks the agent for a path to the food (`search`), then follows it
-    one move per frame. `state` is 0 when a new path is needed and 1 while the
+    one move per frame. A path can also stop before the food: the game asks for
+    another one when it ends. `state` is 0 when a new path is needed and 1 while the
     agent is following `solution`; `counter` is the index of the next move.
 
     Subclasses set `node_class` to the node type their search is ordered by.
@@ -32,8 +33,8 @@ class SearchAgent:
     def search(self):
         raise NotImplementedError
 
-    def mark_expanded(self, node):
-        row, col = divmod(node.body[0], constants.GRID_COLS)
+    def mark_expanded(self, cell):
+        row, col = divmod(cell, constants.GRID_COLS)
         self.expanded.append(Vector2(col * constants.BLOCK, row * constants.BLOCK))
 
     def get_solution(self, node):

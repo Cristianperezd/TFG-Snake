@@ -58,7 +58,7 @@ class Game:
         self.score = 0
         self.snake = Snake()
         self.food = Food()
-        self.update_board()
+        self._body_before_crash = None
 
     @property
     def game_over(self):
@@ -68,13 +68,16 @@ class Game:
         self.end_reason = reason
         return True
 
-    def update_board(self):
-        self.board = np.zeros((constants.GRID_ROWS, constants.GRID_COLS), dtype=np.int8)
-        self.board[
-            int(self.food.pos.y / constants.BLOCK), int(self.food.pos.x / constants.BLOCK)
-        ] = 2
-        for block in self.snake.body:
-            self.board[int(block.y / constants.BLOCK), int(block.x / constants.BLOCK)] = 1
+    @property
+    def board(self):
+        # Built only when it is read: long games have hundreds of blocks per frame
+        board = np.zeros((constants.GRID_ROWS, constants.GRID_COLS), dtype=np.int8)
+        food = self.food.pos
+        board[int(food.y / constants.BLOCK), int(food.x / constants.BLOCK)] = 2
+        # After a collision the head may be outside: the board stays as it was before
+        for block in self._body_before_crash or self.snake.body:
+            board[int(block.y / constants.BLOCK), int(block.x / constants.BLOCK)] = 1
+        return board
 
     @property
     def renderer(self):
@@ -183,21 +186,20 @@ class Game:
         if agent is not None and agent.state == 1:
             self.snake.direction = agent.solution[agent.counter]
             agent.counter += 1
+            if agent.counter == len(agent.solution):  # Followed to its end
+                agent.state = 0
 
         self.snake.move()
 
         if self.food.detect_collision(self.snake):
             self.score += 1
-            if agent is not None:
-                agent.state = 0
+            tail = []
         else:
-            self.snake.body.pop()
+            tail = [self.snake.body.pop()]
 
-        # Check the collision first: a head outside the board has no cell to mark
         if self.snake.check_collision():
+            self._body_before_crash = self.snake.body[1:] + tail
             return self._end("collision")
-
-        self.update_board()
 
         if self.render:
             self.draw()

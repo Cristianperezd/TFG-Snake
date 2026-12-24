@@ -27,7 +27,7 @@ class GBFS(SearchAgent):
         explored = 0
         while queue:
             node = heapq.heappop(queue)
-            self.mark_expanded(node)
+            self.mark_expanded(node.body[0])
             visited.add(node.occupied)
             if explored == constants.MAX_EXPANDED_NODES:
                 return "END"
