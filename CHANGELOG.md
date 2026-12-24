@@ -7,6 +7,12 @@ Versions follow [Semantic Versioning](https://semver.org/):
 
 ## [Unreleased]
 
+### Added
+- `snake-ai play --agent cycle`: an agent that fills the board. It follows a cycle through the board and, before each apple, rearranges the free part of the cycle to reach the apple sooner. In 50 games it always scores the maximum, 622 apples, with 36,316 moves per game on average. The thesis agents do not change.
+
+### Changed
+- `Game.board` is built when it is read, instead of on every frame, and `Game.update_board` is gone. This makes long games faster.
+
 ### Fixed
 - The game no longer hangs when the snake fills the board. It looked forever for a free cell for the next apple; now the game ends with the reason `board full` and a "You win!" message. In `SnakeEnv` the episode terminates, keeping the reward of the last apple. The thesis agents never get that far, so their games do not change.
 

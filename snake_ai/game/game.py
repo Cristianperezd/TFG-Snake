@@ -58,7 +58,6 @@ class Game:
         self.score = 0
         self.snake = Snake()
         self.food = Food()
-        self.update_board()
 
     @property
     def game_over(self):
@@ -68,13 +67,15 @@ class Game:
         self.end_reason = reason
         return True
 
-    def update_board(self):
-        self.board = np.zeros((constants.GRID_ROWS, constants.GRID_COLS), dtype=np.int8)
-        self.board[
-            int(self.food.pos.y / constants.BLOCK), int(self.food.pos.x / constants.BLOCK)
-        ] = 2
+    @property
+    def board(self):
+        # Built only when it is read: long games have hundreds of blocks per frame
+        board = np.zeros((constants.GRID_ROWS, constants.GRID_COLS), dtype=np.int8)
+        food = self.food.pos
+        board[int(food.y / constants.BLOCK), int(food.x / constants.BLOCK)] = 2
         for block in self.snake.body:
-            self.board[int(block.y / constants.BLOCK), int(block.x / constants.BLOCK)] = 1
+            board[int(block.y / constants.BLOCK), int(block.x / constants.BLOCK)] = 1
+        return board
 
     @property
     def renderer(self):
@@ -193,11 +194,8 @@ class Game:
         else:
             self.snake.body.pop()
 
-        # Check the collision first: a head outside the board has no cell to mark
         if self.snake.check_collision():
             return self._end("collision")
-
-        self.update_board()
 
         if self.render:
             self.draw()

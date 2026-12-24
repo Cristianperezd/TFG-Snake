@@ -5,10 +5,11 @@ code (and with it Gymnasium), e.g. in the browser version.
 """
 
 from snake_ai.search.astar import AStar
+from snake_ai.search.cycle import Cycle
 from snake_ai.search.gbfs import GBFS
 
-AGENTS = {"human": None, "gbfs": GBFS, "astar": AStar}
-AGENT_NAMES = {"human": "Human", "gbfs": "GBFS", "astar": "A*"}
+AGENTS = {"human": None, "gbfs": GBFS, "astar": AStar, "cycle": Cycle}
+AGENT_NAMES = {"human": "Human", "gbfs": "GBFS", "astar": "A*", "cycle": "Cycle"}
 
 
 def make_agent(name, game):
