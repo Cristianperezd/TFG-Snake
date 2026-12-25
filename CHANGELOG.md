@@ -3,13 +3,14 @@
 Versions follow [Semantic Versioning](https://semver.org/):
 
 - **1.x** is the thesis project, cleaned up and made reproducible. Agent behaviour and results match the thesis.
-- **2.x** will contain improvements beyond the thesis.
+- **2.x** contains improvements beyond the thesis.
 
-## [Unreleased]
+## [2.0.0] - 2026-12-25
+
+The first version that goes beyond the thesis: an A\* that scores 617.5 apples on average instead of 78.9, and a new web version. The thesis agents play exactly the same games as in 1.8.0.
 
 ### Added
 - `snake-ai play --agent safe-astar`: an improved A\*. It measures cost and heuristic in the same unit, knows when the body will have left each cell, and only eats if the snake can still reach its tail afterwards. The thesis agents do not change.
-
 - A new web version, in `web/`, written in TypeScript. It opens at once instead of downloading a Python runtime, works on phones, follows the system's light or dark theme and has all the agents, PPO included. "Compare agents" shows the four at the same time. Its tests check that the agents play exactly as the Python ones.
 
 ### Removed
