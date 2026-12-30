@@ -86,3 +86,19 @@ frame = env.render()  # 500x500x3 uint8 array of the board, no window needed
 - `render_mode`: `None` (default, no drawing), `"human"` (a window, updated every step) or `"rgb_array"` (`render()` returns the frame).
 - `max_episode_steps`: truncate episodes after this many steps (`truncated=True`). The default, `None`, never truncates, as in the thesis. `gym.make(..., max_episode_steps=N)` does the same through Gymnasium's `TimeLimit` wrapper.
 - Seeding: the food positions use Python's `random` module, as in the thesis. `reset(seed=n)` seeds it, so seeded episodes are reproducible; `reset()` without a seed leaves it untouched, which keeps the thesis behaviour (and the regression tests) unchanged.
+
+### Masked greedy play
+
+```bash
+snake-ai evaluate --masked-greedy --no-render --episodes 100 --seed 73129
+```
+
+This uses the same checkpoint and observations. It picks the most likely move
+among those that avoid an immediate collision, including moving into the departing
+tail. If no move is legal, the snake continues straight and crashes. A deterministic
+policy can loop, so this mode defaults to 5,000 moves per episode. Override that
+with `--max-steps`. Without `--masked-greedy`, evaluation still samples as in the thesis.
+
+On the 25x25 board the command above averaged 49.14 apples (11 to 80), filling
+8.34% of the board including the three starting cells. The snake trapped itself
+94 times and reached the step limit 6 times. The mask only looks one move ahead.
