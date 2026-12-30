@@ -59,6 +59,7 @@ include = ["snake_ai*"]
 [tool.setuptools.package-data]
 # The pretrained PPO agent used by `snake-ai evaluate` by default
 "snake_ai.rl" = ["pretrained/*.zip"]
+"snake_ai.rl.board" = ["policy.pt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
