@@ -1,4 +1,4 @@
-"""Train a masked convolutional PPO policy on 10x10 Snake."""
+"""Train a masked convolutional PPO policy on square Snake boards."""
 
 import argparse
 import time
@@ -9,11 +9,12 @@ import torch
 from torch import nn
 from torch.distributions import Categorical
 
-from .board import Boards
+from .board import SIZE, Boards
 
 
 @dataclass
 class Config:
+    size: int = SIZE
     seed: int = 17
     updates: int = 2000
     boards: int = 512
@@ -25,6 +26,7 @@ class Config:
     gae_lambda: float = 0.95
     clip: float = 0.2
     entropy: float = 0.01
+    loss_penalty: float = 1.0
 
 
 class Policy(nn.Module):
@@ -74,12 +76,14 @@ def rollout(env, model, cfg):
     return [x.flatten(0, 1) for x in data], (score * done).sum(), done.sum()
 
 
-def train(cfg, device, directory):
+def train(cfg, device, directory, initial=None):
     torch.manual_seed(cfg.seed)
     torch.backends.cudnn.deterministic = True
     torch.set_float32_matmul_precision("high")
-    env = Boards(cfg.boards, device)
+    env = Boards(cfg.boards, device, size=cfg.size, loss_penalty=cfg.loss_penalty)
     model = Policy().to(device)
+    if initial is not None:
+        model.load_state_dict(torch.load(initial, map_location=device, weights_only=True)["model"])
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg.lr)
     directory.mkdir(parents=True, exist_ok=True)
     start = time.monotonic()
@@ -130,9 +134,28 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--directory", type=Path, default=Path("models/full"))
+    parser.add_argument("--size", type=int, choices=(10, 15), default=SIZE)
     parser.add_argument("--seed", type=int, default=Config.seed)
     parser.add_argument("--updates", type=int, default=Config.updates)
+    parser.add_argument(
+        "--initial", type=Path, help="start from these weights with fresh Adam state"
+    )
+    parser.add_argument("--lr", type=float, default=Config.lr)
+    parser.add_argument("--gae-lambda", type=float, default=Config.gae_lambda)
+    parser.add_argument("--loss-penalty", type=float, default=Config.loss_penalty)
     args = parser.parse_args()
     if args.updates < 1:
         parser.error("--updates must be positive")
-    train(Config(seed=args.seed, updates=args.updates), args.device, args.directory)
+    if not 0 <= args.gae_lambda <= 1:
+        parser.error("--gae-lambda must be between 0 and 1")
+    if not args.lr > 0 or not args.loss_penalty > 0:
+        parser.error("--lr and --loss-penalty must be positive")
+    cfg = Config(
+        size=args.size,
+        seed=args.seed,
+        updates=args.updates,
+        lr=args.lr,
+        gae_lambda=args.gae_lambda,
+        loss_penalty=args.loss_penalty,
+    )
+    train(cfg, args.device, args.directory, args.initial)

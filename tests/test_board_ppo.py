@@ -17,21 +17,23 @@ from snake_ai.rl.board.train import Config, Policy, train  # noqa: E402
 
 
 @pytest.fixture
-def small_board(monkeypatch):
+def small_board(monkeypatch, request):
+    size = getattr(request, "param", SIZE)
     for name in ("GRID_ROWS", "GRID_COLS"):
-        monkeypatch.setattr(constants, name, SIZE)
+        monkeypatch.setattr(constants, name, size)
     for name in ("WIDTH", "HEIGHT"):
-        monkeypatch.setattr(constants, name, SIZE * constants.BLOCK)
+        monkeypatch.setattr(constants, name, size * constants.BLOCK)
 
 
 def point(cell):
-    return Vector2(cell % SIZE, cell // SIZE) * constants.BLOCK
+    return Vector2(cell % constants.GRID_COLS, cell // constants.GRID_COLS) * constants.BLOCK
 
 
+@pytest.mark.parametrize("small_board", [10, 15], indirect=True)
 def test_parallel_games_match_snake_env(small_board):
     rng = random.Random(72)
     torch.manual_seed(33)
-    env = Boards(8, "cpu")
+    env = Boards(8, "cpu", size=constants.GRID_COLS)
     games = [SnakeEnv() for _ in env.head]
     for game in games:
         game.reset()
@@ -64,7 +66,7 @@ def test_parallel_games_match_snake_env(small_board):
                 deaths += 1
                 assert rewards[i] == -1
                 game.reset()
-                assert env.food[i] % SIZE == 1
+                assert env.food[i] % env.size == 1
             elif game.score > before:
                 apples += 1
                 assert rewards[i] == 1
@@ -165,3 +167,34 @@ def test_packaged_policy():
     dist, value = policy(env.observe(), env.moves()[1])
     assert torch.isfinite(value).all()
     assert dist.probs[0, 1] == 0
+
+
+def test_loss_penalty_only_affects_losses():
+    env = Boards(3, "cpu", loss_penalty=8.0)
+    env.hunger[0] = LIMIT - 1
+    env.food[1] = START - SIZE
+    reward, done, _ = env.step(torch.tensor([0, 0, 0]))
+    assert done.tolist() == [True, False, False]
+    assert reward.tolist() == pytest.approx([-8, 1, -0.005])
+
+
+def test_fine_tuning_loads_weights_with_fresh_optimizer(tmp_path):
+    source = Policy()
+    initial = tmp_path / "weights.pt"
+    torch.save({"model": source.state_dict()}, initial)
+    # Zero learning rate isolates loading from the first optimizer step.
+    cfg = Config(updates=1, boards=2, steps=2, batch=4, epochs=1, lr=0.0, gae_lambda=0.985)
+    train(cfg, "cpu", tmp_path, initial)
+    saved = torch.load(tmp_path / "1.pt", weights_only=True)
+    assert saved["config"]["gae_lambda"] == 0.985
+    assert all(torch.equal(saved["model"][k], v) for k, v in source.state_dict().items())
+
+
+def test_large_board_observation_and_limit():
+    env = Boards(2, "cpu", size=15)
+    assert env.observe().shape == (2, 9, 15, 15)
+    assert env.head.tolist() == [112, 112]
+    env.hunger[:] = torch.tensor([673, 674])
+    _, done, _ = env.step(torch.tensor([0, 0]))
+    assert done.tolist() == [False, True]
+    assert env.head.tolist() == [97, 112]
