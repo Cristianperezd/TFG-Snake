@@ -15,6 +15,8 @@ import statistics
 
 from snake_ai import recording
 from snake_ai.game import controls
+from snake_ai.game.constants import DIRECTIONS
+from snake_ai.game.snake import is_out_of_bounds, next_position
 from snake_ai.rl import PRETRAINED_MODEL, import_ppo
 from snake_ai.rl.snake_env import SnakeEnv
 
@@ -42,7 +44,7 @@ def add_arguments(parser):
         "--max-steps",
         type=int,
         default=None,
-        help="stop an episode after this many steps (default: no limit)",
+        help="episode step limit (default: 5000 with --masked-greedy, unlimited otherwise)",
     )
     parser.add_argument(
         "--game-over-delay",
@@ -51,10 +53,17 @@ def add_arguments(parser):
         metavar="SECONDS",
         help="how long the game-over message stays in the window (default: %(default)s)",
     )
+    parser.add_argument(
+        "--masked-greedy",
+        action="store_true",
+        help="choose the most likely legal move instead of sampling",
+    )
     recording.add_arguments(parser)
 
 
 def check_arguments(parser, args):
+    if args.masked_greedy and args.max_steps is None:
+        args.max_steps = 5000
     if args.episodes < 1:
         parser.error("--episodes must be at least 1")
     if args.max_steps is not None and args.max_steps < 1:
@@ -90,6 +99,30 @@ def capture(env, recorder):
         recorder.add_frame(env.display if env.render_mode == "human" else env.frame())
 
 
+def legal_actions(snake):
+    """The tail leaves on this move. The thesis observation counts it as blocked."""
+    return [
+        i
+        for i, direction in enumerate(DIRECTIONS)
+        if not is_out_of_bounds(pos := next_position(snake.head, direction))
+        and pos not in snake.body[1:-1]
+    ]
+
+
+def masked_greedy(policy, obs, snake):
+    actions = legal_actions(snake)
+    if not actions:
+        # Keep going straight so the game records the unavoidable collision.
+        return DIRECTIONS.index(snake.direction)
+
+    import torch
+
+    with torch.no_grad():
+        tensor, _ = policy.obs_to_tensor(obs)
+        logits = policy.get_distribution(tensor).distribution.logits[0]
+        return actions[logits[actions].argmax().item()]
+
+
 def play_episodes(args, env, model, recorder):
     scores = []
     for episode in range(args.episodes):
@@ -105,14 +138,20 @@ def play_episodes(args, env, model, recorder):
         capture(env, recorder)
         terminated = truncated = False
         while not (terminated or truncated or env.quit_requested):
-            action, _ = model.predict(obs)
+            if args.masked_greedy:
+                action = masked_greedy(model.policy, obs, env.snake)
+            else:
+                action, _ = model.predict(obs)
             obs, _, terminated, truncated, _ = env.step(action)
             capture(env, recorder)
         if env.quit_requested:
             print("Window closed, stopping.")
             break
         scores.append(env.score)
-        print(f"Episode {episode + 1}: score {env.score}" + (" (step limit)" if truncated else ""))
+        suffix = " (step limit)" if truncated else ""
+        if args.masked_greedy and terminated and not env.snake.fills_board():
+            suffix = " (trapped)"
+        print(f"Episode {episode + 1}: score {env.score}" + suffix)
         if truncated:
             reason = "step limit"
         else:
