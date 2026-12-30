@@ -21,6 +21,8 @@
 
 PPO is trained with Stable Baselines 3 (`MlpPolicy`).
 
+The separate [10x10 PPO experiment](board-ppo.md) uses a convolutional network and trains on batches of full boards.
+
 ## Architecture
 
 The code is a Python package, `snake_ai`, with three subpackages: `game`, `search` and `rl`. The command-line interface (`snake_ai.cli`) plays games with `Game` and a search agent (`snake-ai play`), or trains and evaluates PPO on `SnakeEnv` (`snake-ai train`, `snake-ai evaluate`).

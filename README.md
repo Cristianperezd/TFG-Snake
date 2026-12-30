@@ -67,6 +67,7 @@ snake-ai train                                 # train your own
 
 - [Using the command line](docs/usage.md): every option, and training and evaluating PPO.
 - [How it works](docs/how-it-works.md): the agents, the environment and the architecture.
+- [Full-board PPO](docs/board-ppo.md): training and comparing the 10x10 agent with Safe A*.
 - [Development](docs/development.md): tests, web version, benchmark and project structure.
 - [Results of the thesis](docs/thesis-results.md) and the [full text](https://ddd.uab.cat/record/280737) (in Catalan).
 - [Changelog](CHANGELOG.md). The code as submitted in 2023 is at [`v1.0.0`](../../tree/v1.0.0).
